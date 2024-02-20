@@ -1,5 +1,16 @@
 # Led-Badge-44x11
 Upload tool for a LED name tag with USB-HID interface
+#### This is a fork of https://github.com/fossasia/led-name-badge-ls32
+Added features in this fork:
+* Bluetooth LE transfers using the bleak module
+* Custom font support (along with the font 'blocky')
+* Added Scandinavian letters to the default font
+
+#### TODO:
+* Add instructions for installing on Arch
+* Don't exit because pyhidapi is not installed if bleak is found (but first test that it does indeed work with bleak only)
+* Restore the 'use as a module' functionality that was broken by moving out font_11x44 from the SimpleTextAndIcons class to the Font class of external files in fonts/
+* Add German and French letters to 'blocky' font
 
 ![LED Mini Board](photos/blueBadge.jpg)
 
