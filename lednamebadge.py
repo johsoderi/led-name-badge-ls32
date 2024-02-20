@@ -268,25 +268,50 @@ class LedNameBadge:
             import usb.core
             print("Pyusb detected")
         except:
-            print("ERROR: Need the pyhidapi or usb.core module.")
-            if sys.platform == "darwin":
-                print("""Please try
-  pip3 install pyhidapi
-  pip install pyhidapi
-  brew install hidapi
-""")
-            elif sys.platform == "linux":
-                print("""Please try
-  sudo pip3 install pyhidapi
-  sudo pip install pyhidapi
-  sudo apt-get install libhidapi-hidraw0
-  sudo ln -s /usr/lib/x86_64-linux-gnu/libhidapi-hidraw.so.0  /usr/local/lib/
-or
-  sudo apt-get install python3-usb
-""")
-            else: # windows?
-                print("""Please try with Linux or MacOS or help us implement support for """ + sys.platform)
-            sys.exit(1)
+            try:
+                import bleak
+                print("bleak detected")
+            except:
+                print("ERROR: This script needs either one of the modules 'pyhidapi', 'usb.core' or 'bleak' to function.")
+                if sys.platform == "darwin":
+                    print("""Please install the dependencies.
+
+    For uploading via USB:
+        1) Install the python module 'pyhidapi'
+            $ pip3 install pyhidapi <or> $ python3 -m pip install pyhidapi
+        2) Install the library 'libhidapi'
+            $ brew install hidapi
+
+    For uploading via Bluetooth LE:
+        1) Install the python module 'bleak'
+            $ python3 -m pip install bleak
+                    """)
+                elif sys.platform == "linux":
+                    print("""Please install the dependencies according to your distro, architecture and lib preference.
+
+    For uploading via USB using libhidapi:
+        1) Install the python module 'pyhidapi'
+            All distros:        $ python3 -m pip install pyhidapi
+        2) Install the library 'libhidapi'
+            Debian:             $ sudo apt-get install libhidapi-hidraw0
+            Arch:               $ sudo pacman -S hidapi
+        3) Link the library so that pyhidapi can find it
+            Debian X86:         $ sudo ln -s /usr/lib/x86_64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-libusb.so.0
+            Debian aarch64:     $ sudo ln -s /usr/lib/aarch64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-libusb.so.0
+            Arch:               $ sudo ln -s /usr/lib/libhidapi-libusb.so.0 /usr/local/lib/libhidapi-libusb.so.0
+
+    For uploading via USB using pyusb:
+        1) Install the pyUSB package
+            Debian:             $ sudo apt-get install python3-usb
+            Arch (not tested):  $ sudo pacman -S python-pyusb
+
+    For uploading via Bluetooth LE:
+        1) Install the python module 'bleak'
+            All distros:        $ python3 -m pip install bleak
+                    """)
+                else: # windows?
+                    print("""Please try with Linux or MacOS or help us implement support for """ + sys.platform)
+                sys.exit(1)
 
 
     @staticmethod
@@ -433,7 +458,6 @@ or
             import asyncio
             import platform
             from bleak import BleakScanner, BleakClient
-            print("bleak detected")
         except:
             print("ERROR: Need the bleak module for bluetooth support - Please install it with:")
             print("pip3 install bleak")
@@ -504,7 +528,7 @@ def main():
                         help="Up to 8 mode values: Scroll-left(0) -right(1) -up(2) -down(3); still-centered(4); animation(5); drop-down(6); curtain(7); laser(8); See '--mode-help' for more details.")
     parser.add_argument('-b', '--blink', default='0', help="1: blinking, 0: normal. Up to 8 comma-separated values")
     parser.add_argument('-a', '--ants', default='0', help="1: animated border, 0: normal. Up to 8 comma-separated values")
-    parser.add_argument('-f', '--font', default='default', help="default: default font. Custom fonts may be placed in ./fonts/ and used here.")
+    parser.add_argument('-f', '--font', default='default', help="default: default font. Custom fonts are placed in fonts/ and used here.")
     parser.add_argument('-p', '--preload', metavar='FILE', action='append',
                         help=argparse.SUPPRESS)  # "Load bitmap images. Use ^A, ^B, ^C, ... in text messages to make them visible. Deprecated, embed within ':' instead")
     parser.add_argument('-l', '--list-names', action='version', help="list named icons to be embedded in messages and exit",
