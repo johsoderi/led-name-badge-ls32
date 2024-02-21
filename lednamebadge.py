@@ -128,7 +128,7 @@ class SimpleTextAndIcons:
         bitmap_builtin[bitmap_named[i][2]] = bitmap_named[i]
 
 
-    def __init__(self, font):
+    def __init__(self, font=getattr(importlib.import_module("fonts.default"), 'Font')):
         self.font = font
         self.char_offsets = {}
         for i in range(len(self.font.charmap)):
@@ -248,7 +248,7 @@ class SimpleTextAndIcons:
 
 class LedNameBadge:
     _protocol_header_template = (
-        0x77, 0x61, 0x6e, 0x67, 0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40,
+        0x77, 0x61, 0x6e, 0x67, 0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, # [5]==0x49 tycks ev inte visa M1-8
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
@@ -272,13 +272,13 @@ class LedNameBadge:
                 import bleak
                 print("bleak detected")
             except:
-                print("ERROR: This script needs either one of the modules 'pyhidapi', 'usb.core' or 'bleak' to function.")
+                print("ERROR: This script needs either one of the modules 'pyhidapi', 'pyusb' or 'bleak' to function.")
                 if sys.platform == "darwin":
                     print("""Please install the dependencies.
 
     For uploading via USB:
         1) Install the python module 'pyhidapi'
-            $ pip3 install pyhidapi <or> $ python3 -m pip install pyhidapi
+            $ python3 -m pip install pyhidapi
         2) Install the library 'libhidapi'
             $ brew install hidapi
 
@@ -291,14 +291,17 @@ class LedNameBadge:
 
     For uploading via USB using libhidapi:
         1) Install the python module 'pyhidapi'
-            All distros:        $ python3 -m pip install pyhidapi
+            All distros:            $ python3 -m pip install pyhidapi
         2) Install the library 'libhidapi'
-            Debian:             $ sudo apt-get install libhidapi-hidraw0
-            Arch:               $ sudo pacman -S hidapi
+            Debian/Ubuntu:          $ sudo apt-get install libhidapi-hidraw0
+            Arch:                   $ sudo pacman -S hidapi
         3) Link the library so that pyhidapi can find it
-            Debian X86:         $ sudo ln -s /usr/lib/x86_64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-libusb.so.0
-            Debian aarch64:     $ sudo ln -s /usr/lib/aarch64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-libusb.so.0
-            Arch:               $ sudo ln -s /usr/lib/libhidapi-libusb.so.0 /usr/local/lib/libhidapi-libusb.so.0
+            Debian/Ubuntu X86:      $ sudo ln -s /usr/lib/x86_64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-hidraw.so.0
+            Debian/Ubuntu aarch64:  $ sudo ln -s /usr/lib/aarch64-linux-gnu/libhidapi-hidraw.so.0 /usr/local/lib/libhidapi-hidraw.so.0
+            Arch:                   $ sudo ln -s /usr/lib/libhidapi-libusb.so.0 /usr/local/lib/libhidapi-libusb.so.0
+        4) [Debian/Ubuntu]: Allow the script access to the USB device when run by a non-root user
+            a) $ sudo cp 69-led-badge-44x11.rules /lib/udev/rules.d/
+            b) Unplug and re-connect the badge
 
     For uploading via USB using pyusb:
         1) Install the pyUSB package
@@ -348,20 +351,21 @@ class LedNameBadge:
 
         ants = LedNameBadge._prepare_iterable(ants, 0, 1)
         blinks = LedNameBadge._prepare_iterable(blinks, 0, 1)
-        speeds = LedNameBadge._prepare_iterable(speeds, 1, 8)
-        modes = LedNameBadge._prepare_iterable(modes, 0, 8)
+        speeds = LedNameBadge._prepare_iterable(speeds, 0, 8)
+        modes = LedNameBadge._prepare_iterable(modes, 0, 9) # 0, 8
 
         speeds = [x - 1 for x in speeds]
 
         h = list(LedNameBadge._protocol_header_template)
 
         if brightness <= 25:
-            h[5] = 0x40
+            h[5] = 0x39
         elif brightness <= 50:
-            h[5] = 0x20
+            h[5] = 0x19
         elif brightness <= 75:
-            h[5] = 0x10
-        # else default 100% == 0x00
+            h[5] = 0x09
+        else:
+            h[5] = 0x01
 
         for i in range(8):
             h[6] += blinks[i] << i
