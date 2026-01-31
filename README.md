@@ -9,6 +9,8 @@ Added features in this fork:
 #### TODO:
 * Add German and French letters to 'blocky' font
 
+![Blocky font](photos/blocky.gif)
+
 # Led-Badge-44x11
 Upload tool for a LED name tag with USB-HID interface
 
